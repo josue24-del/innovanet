@@ -1,0 +1,41 @@
+<%- include('../partials/layout-start', { title: 'Modifier le forfait', active: 'packages' }) %>
+
+<a class="back-link" href="/admin/packages"><svg class="i"><use href="#i-arrow-left"/></svg>Tous les forfaits</a>
+
+<div class="page-head">
+  <div>
+    <h1>Modifier « <%= pkg.name %> »</h1>
+    <p class="lede">Forfait #<%= pkg.id %> · créé le <%= h.date(pkg.createdAt) %></p>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <svg class="i"><use href="#i-info"/></svg>
+  <div class="grow">Un changement de prix ou de durée s'applique aux <strong>prochaines demandes</strong>. Les demandes et tickets déjà créés ne sont pas modifiés.</div>
+</div>
+
+<section class="card" style="max-width:640px">
+  <form method="POST" action="/admin/packages/<%= pkg.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="card-body">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr">
+        <div class="field" style="grid-column:1/-1"><label for="pe-name">Nom</label><input id="pe-name" type="text" name="name" value="<%= pkg.name %>" required></div>
+        <div class="field"><label for="pe-dur">Durée</label><input id="pe-dur" type="number" name="durationValue" min="1" value="<%= pkg.durationValue %>" required></div>
+        <div class="field"><label for="pe-unit">Unité</label>
+          <select id="pe-unit" name="durationUnit" required>
+            <option value="HOUR" <%= pkg.durationUnit === 'HOUR' ? 'selected' : '' %>>Heure(s)</option>
+            <option value="DAY" <%= pkg.durationUnit === 'DAY' ? 'selected' : '' %>>Jour(s)</option>
+            <option value="WEEK" <%= pkg.durationUnit === 'WEEK' ? 'selected' : '' %>>Semaine(s)</option>
+            <option value="MONTH" <%= pkg.durationUnit === 'MONTH' ? 'selected' : '' %>>Mois</option>
+          </select></div>
+        <div class="field" style="grid-column:1/-1"><label for="pe-price">Prix (FC)</label><input id="pe-price" type="number" name="price" min="1" value="<%= pkg.price %>" required></div>
+      </div>
+    </div>
+    <div class="card-foot" style="display:flex;gap:.6rem;justify-content:flex-end">
+      <a class="btn btn-secondary" href="/admin/packages">Annuler</a>
+      <button type="submit" class="btn">Enregistrer les modifications</button>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/layout-end') %>

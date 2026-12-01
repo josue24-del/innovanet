@@ -1,0 +1,76 @@
+<%- include('../partials/layout-start', { title: 'Tableau de bord', active: 'dashboard' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Bonjour, <%= user.name.split(' ')[0] %></h1>
+    <p class="lede">L'activité de votre périmètre en un coup d'œil.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/manager/resellers"><svg class="i"><use href="#i-users"/></svg>Revendeurs</a>
+    <a class="btn" href="/manager/requests"><svg class="i"><use href="#i-inbox"/></svg>Demandes<% if (stats.pendingCount > 0) { %> (<%= stats.pendingCount %>)<% } %></a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <%- include('../partials/kpi', { label: 'Revenu de mon périmètre', value: h.num(stats.revenue), unit: 'FC', icon: 'wallet', hero: true, hint: 'Demandes validées' }) %>
+  <%- include('../partials/kpi', { label: 'Demandes en attente', value: h.num(stats.pendingCount), icon: 'clock', tone: stats.pendingCount > 0 ? 'warning' : 'success', href: '/manager/requests', hint: stats.pendingCount > 0 ? 'Cliquez pour traiter' : 'Rien à traiter' }) %>
+  <%- include('../partials/kpi', { label: 'Mes revendeurs', value: h.num(stats.resellerCount), icon: 'store', href: '/manager/resellers' }) %>
+  <%- include('../partials/kpi', { label: 'Tickets générés', value: h.num(stats.ticketCount), icon: 'ticket' }) %>
+</div>
+
+<% if (pendingRequests.length > 0) { %>
+<section class="card">
+  <div class="card-head">
+    <div><h2>À traiter maintenant</h2><p class="sub">Les plus anciennes demandes en premier</p></div>
+    <a class="btn btn-secondary btn-sm" href="/manager/requests">Tout voir <svg class="i"><use href="#i-arrow-right"/></svg></a>
+  </div>
+  <ul class="list">
+    <% pendingRequests.forEach(function(r) { var short = r.reseller.rightsBalance < r.quantity; %>
+    <li class="list-item" style="flex-wrap:wrap">
+      <span class="avatar avatar-sm avatar-soft"><%= h.initials(r.reseller.name) %></span>
+      <div class="grow">
+        <strong><%= r.reseller.name %></strong>
+        <span class="meta"><%= h.num(r.quantity) %> × <%= r.package.name %> · <%= h.money(r.amount) %> · <%= h.relative(r.createdAt) %></span>
+      </div>
+      <% if (short) { %><span class="badge badge-danger" title="Solde : <%= r.reseller.rightsBalance %> droit(s)">Droits insuffisants</span><% } %>
+      <form class="inline" method="POST" action="/manager/requests/<%= r.id %>/reject" data-confirm="Refuser la demande #<%= r.id %> de <%= r.reseller.name %> ?" data-confirm-title="Refuser la demande" data-confirm-label="Refuser" data-confirm-tone="danger">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-secondary btn-sm">Refuser</button>
+      </form>
+      <form class="inline" method="POST" action="/manager/requests/<%= r.id %>/validate">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-success btn-sm" <%= short ? 'disabled' : '' %>><svg class="i"><use href="#i-check"/></svg>Valider</button>
+      </form>
+    </li>
+    <% }) %>
+  </ul>
+</section>
+<% } %>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><div><h2>Revenus validés</h2><p class="sub">14 derniers jours</p></div></div>
+    <%- include('../partials/bar-chart', { series: series, format: 'money' }) %>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Activité récente</h2></div>
+    <% if (recentRequests.length === 0) { %>
+      <%- include('../partials/empty', { icon: 'inbox', title: 'Aucune demande', text: 'Les demandes de vos revendeurs apparaîtront ici.' }) %>
+    <% } else { %>
+    <ul class="list">
+      <% recentRequests.forEach(function(r) { %>
+      <li class="list-item">
+        <div class="grow">
+          <strong><%= r.reseller.name %></strong>
+          <span class="meta"><%= h.num(r.quantity) %> × <%= r.package.name %> · <%= h.money(r.amount) %></span>
+        </div>
+        <%- h.requestBadge(r.status) %>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/layout-end') %>

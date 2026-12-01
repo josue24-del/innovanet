@@ -1,0 +1,85 @@
+<%- include('../partials/layout-start', { title: 'Tableau de bord', active: 'dashboard' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Bonjour, <%= user.name.split(' ')[0] %></h1>
+    <p class="lede">Vue d'ensemble de tout le réseau InnovaNet.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/admin/managers"><svg class="i"><use href="#i-users"/></svg>Gérants</a>
+    <a class="btn" href="/admin/packages"><svg class="i"><use href="#i-layers"/></svg>Forfaits</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <%- include('../partials/kpi', { label: 'Revenu total validé', value: h.num(stats.revenue), unit: 'FC', icon: 'wallet', hero: true, hint: 'Cumul des demandes validées' }) %>
+  <%- include('../partials/kpi', { label: 'Tickets générés', value: h.num(stats.ticketCount), icon: 'ticket', hint: h.num(stats.ticketsSold) + ' vendus · ' + h.num(stats.ticketsInStock) + ' en stock' }) %>
+  <%- include('../partials/kpi', { label: 'Gérants', value: h.num(stats.managerCount), icon: 'users', href: '/admin/managers' }) %>
+  <%- include('../partials/kpi', { label: 'Revendeurs', value: h.num(stats.resellerCount), icon: 'store' }) %>
+  <%- include('../partials/kpi', { label: 'Demandes en attente', value: h.num(stats.pendingCount), icon: 'clock', tone: stats.pendingCount > 0 ? 'warning' : 'success', hint: stats.pendingCount > 0 ? 'À traiter par les gérants' : 'Tout est à jour' }) %>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Revenus validés</h2><p class="sub">14 derniers jours</p></div>
+    </div>
+    <%- include('../partials/bar-chart', { series: series, format: 'money' }) %>
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <div class="card-head"><h2>Cycle de vie des tickets</h2></div>
+      <div class="card-body">
+        <% var _tot = stats.ticketsSold + stats.ticketsInStock; var _pct = _tot ? Math.round(stats.ticketsSold / _tot * 100) : 0; %>
+        <div class="status-line"><span class="k">Vendus aux clients</span><span class="v"><%= h.num(stats.ticketsSold) %></span></div>
+        <div class="status-line"><span class="k">En stock chez les revendeurs</span><span class="v"><%= h.num(stats.ticketsInStock) %></span></div>
+        <div class="meter" role="img" aria-label="<%= _pct %> % des tickets vendus"><span style="width:<%= _pct %>%"></span></div>
+        <p class="hint"><%= _pct %> % du stock généré a été vendu.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Meilleurs revendeurs</h2></div>
+      <% if (topResellers.length === 0) { %>
+        <%- include('../partials/empty', { icon: 'trend', title: 'Pas encore de ventes', text: 'Le classement apparaîtra dès la première demande validée.' }) %>
+      <% } else { %>
+        <ol class="list">
+          <% topResellers.forEach(function(t, i) { %>
+            <li class="list-item">
+              <span class="rank"><%= i + 1 %></span>
+              <div class="grow"><strong><%= t.name %></strong></div>
+              <span class="nowrap"><strong><%= h.money(t.amount) %></strong></span>
+            </li>
+          <% }) %>
+        </ol>
+      <% } %>
+    </section>
+  </div>
+</div>
+
+<section class="card" style="margin-top:1.5rem">
+  <div class="card-head"><h2>Dernières demandes validées</h2></div>
+  <% if (recentRequests.length === 0) { %>
+    <%- include('../partials/empty', { icon: 'inbox', title: 'Aucune demande validée', text: 'Les demandes validées par les gérants apparaîtront ici.' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Revendeur</th><th>Forfait</th><th class="num">Quantité</th><th class="num">Montant</th><th>Validée</th></tr></thead>
+      <tbody>
+        <% recentRequests.forEach(function(r) { %>
+        <tr>
+          <td class="cell-main"><div class="cell-user"><span class="avatar avatar-sm avatar-soft"><%= h.initials(r.reseller.name) %></span><strong><%= r.reseller.name %></strong></div></td>
+          <td data-label="Forfait"><%= r.package.name %></td>
+          <td data-label="Quantité" class="num"><%= h.num(r.quantity) %></td>
+          <td data-label="Montant" class="num"><strong><%= h.money(r.amount) %></strong></td>
+          <td data-label="Validée" class="muted nowrap"><%= h.relative(r.validatedAt) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+
+<%- include('../partials/layout-end') %>

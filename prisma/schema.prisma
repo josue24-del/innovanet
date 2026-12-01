@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  RESELLER
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum RequestStatus {
+  PENDING
+  VALIDATED
+  REJECTED
+}
+
+enum TicketStatus {
+  GENERATED
+  AVAILABLE
+  SOLD
+  ACTIVE
+  EXPIRED
+}
+
+model User {
+  id            Int         @id @default(autoincrement())
+  name          String
+  phone         String      @unique
+  passwordHash  String
+  role          Role
+  status        UserStatus  @default(ACTIVE)
+  rightsBalance Int         @default(0)
+  managerId     Int?
+  manager       User?       @relation("ManagerToReseller", fields: [managerId], references: [id])
+  resellers     User[]      @relation("ManagerToReseller")
+  createdAt     DateTime    @default(now())
+
+  requests          Request[]
+  validatedRequests Request[] @relation("ValidatedBy")
+  auditLogs         AuditLog[]
+
+  @@map("users")
+}
+
+enum PackageDurationUnit {
+  HOUR
+  DAY
+  WEEK
+  MONTH
+}
+
+model Package {
+  id            Int                 @id @default(autoincrement())
+  name          String
+  durationValue Int
+  durationUnit  PackageDurationUnit @default(DAY)
+  price         Int
+  createdAt     DateTime            @default(now())
+
+  requests Request[]
+  tickets  Ticket[]
+
+  @@map("packages")
+}
+
+model Request {
+  id            Int           @id @default(autoincrement())
+  resellerId    Int
+  reseller      User          @relation(fields: [resellerId], references: [id])
+  packageId     Int
+  package       Package       @relation(fields: [packageId], references: [id])
+  quantity      Int
+  amount        Int
+  status        RequestStatus @default(PENDING)
+  validatedById Int?
+  validatedBy   User?         @relation("ValidatedBy", fields: [validatedById], references: [id])
+  createdAt     DateTime      @default(now())
+  validatedAt   DateTime?
+
+  tickets Ticket[]
+
+  @@map("requests")
+}
+
+model Ticket {
+  id          Int          @id @default(autoincrement())
+  code        String       @unique
+  packageId   Int
+  package     Package      @relation(fields: [packageId], references: [id])
+  requestId   Int
+  request     Request      @relation(fields: [requestId], references: [id])
+  status      TicketStatus @default(GENERATED)
+  deviceMac   String?
+  createdAt   DateTime     @default(now())
+  activatedAt DateTime?
+  soldAt      DateTime?
+
+  @@map("tickets")
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int
+  actor      User     @relation(fields: [actorId], references: [id])
+  actionType String
+  targetType String
+  targetId   Int?
+  details    String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
+// Ligne unique (id toujours = 1) contenant les reglages modifiables depuis
+// l'espace admin, sans avoir besoin de toucher au fichier .env ni de
+// redemarrer le serveur.
+model Setting {
+  id               Int      @id @default(1)
+  mikrotikHost     String?
+  mikrotikPort     Int?     @default(8728)
+  mikrotikUser     String?
+  mikrotikPassword String?
+  updatedAt        DateTime @updatedAt
+
+  @@map("settings")
+}

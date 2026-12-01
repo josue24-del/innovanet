@@ -1,0 +1,7 @@
+<%# params: icon, title, text, ctaHref?, ctaLabel? %>
+<div class="empty">
+  <div class="empty-icon"><svg class="i"><use href="#i-<%= icon %>"/></svg></div>
+  <h3><%= title %></h3>
+  <p><%= text %></p>
+  <% if (locals.ctaHref) { %><a class="btn" href="<%= ctaHref %>"><svg class="i"><use href="#i-plus"/></svg><%= ctaLabel %></a><% } %>
+</div>

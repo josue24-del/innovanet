@@ -1,0 +1,47 @@
+<%- include('../partials/layout-start', { title: 'Tableau de bord', active: 'dashboard' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Bonjour, <%= user.name.split(' ')[0] %></h1>
+    <p class="lede">Votre stock, vos ventes et vos demandes.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/reseller/request"><svg class="i"><use href="#i-plus"/></svg>Demander des tickets</a>
+    <a class="btn" href="/reseller/tickets"><svg class="i"><use href="#i-bolt"/></svg>Vendre un ticket</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <%- include('../partials/kpi', { label: 'Stock à vendre', value: h.num(stats.stockCount), icon: 'ticket', hero: true, hint: stats.stockCount > 0 ? 'Prêts à être vendus' : 'Faites une demande pour réapprovisionner' }) %>
+  <%- include('../partials/kpi', { label: 'Droits disponibles', value: h.num(stats.rightsBalance), icon: 'shield', hint: 'Tickets que vous pouvez encore demander' }) %>
+  <%- include('../partials/kpi', { label: 'Tickets vendus', value: h.num(stats.soldCount), icon: 'check-circle', tone: 'success' }) %>
+  <%- include('../partials/kpi', { label: 'Demandes en attente', value: h.num(stats.pendingCount), icon: 'clock', tone: stats.pendingCount > 0 ? 'warning' : '', hint: stats.pendingCount > 0 ? 'En attente de validation du gérant' : '' }) %>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><div><h2>Mes ventes</h2><p class="sub">Tickets vendus, 14 derniers jours</p></div></div>
+    <%- include('../partials/bar-chart', { series: series, format: 'num', unitLabel: 'ticket(s)' }) %>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Mes demandes récentes</h2></div>
+    <% if (recentRequests.length === 0) { %>
+      <%- include('../partials/empty', { icon: 'inbox', title: 'Aucune demande', text: 'Demandez vos premiers tickets à votre gérant.', ctaHref: '/reseller/request', ctaLabel: 'Demander des tickets' }) %>
+    <% } else { %>
+    <ul class="list">
+      <% recentRequests.forEach(function(r) { %>
+      <li class="list-item">
+        <div class="grow">
+          <strong><%= h.num(r.quantity) %> × <%= r.package.name %></strong>
+          <span class="meta"><%= h.money(r.amount) %> · <%= h.relative(r.createdAt) %></span>
+        </div>
+        <%- h.requestBadge(r.status) %>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/layout-end') %>

@@ -1,0 +1,34 @@
+<%- include('head', { title: title }) %>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<div class="app-shell">
+  <%- include('sidebar', { active: active }) %>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="main">
+    <header class="topbar">
+      <button type="button" class="btn btn-ghost btn-icon menu-btn" data-nav-toggle aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu" data-no-loading>
+        <svg class="i i-lg"><use href="#i-menu"/></svg>
+      </button>
+      <div class="crumbs">
+        <span><%= h.roleLabel(user.role) %></span>
+        <span aria-hidden="true">/</span>
+        <strong><%= title %></strong>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-date"><%= new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) %></span>
+        <span class="avatar avatar-sm" aria-hidden="true"><%= h.initials(user.name) %></span>
+      </div>
+    </header>
+    <main class="content" id="contenu">
+      <%
+        var _alerts = [];
+        if (locals.flash) _alerts.push({ type: locals.flash.type, message: locals.flash.message });
+        if (locals.error && !locals.dialogError) _alerts.push({ type: 'error', message: locals.error });
+        if (locals.success) _alerts.push({ type: 'success', message: locals.success });
+      %>
+      <% _alerts.forEach(function(a) { %>
+        <div class="alert alert-<%= a.type %>" role="<%= a.type === 'error' ? 'alert' : 'status' %>" <%- a.type === 'success' ? 'data-autohide' : '' %>>
+          <svg class="i"><use href="#i-<%= a.type === 'error' ? 'alert' : a.type === 'success' ? 'check-circle' : 'info' %>"/></svg>
+          <div class="grow"><%= a.message %></div>
+          <button type="button" class="alert-close" data-alert-close aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button>
+        </div>
+      <% }) %>

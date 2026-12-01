@@ -1,0 +1,73 @@
+<%- include('../partials/layout-start', { title: 'Demander des tickets', active: 'request' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Demander des tickets</h1>
+    <p class="lede">Choisissez un forfait et une quantité. Le montant est calculé automatiquement.</p>
+  </div>
+</div>
+
+<% if (packageGroups.length === 0) { %>
+  <section class="card"><%- include('../partials/empty', { icon: 'layers', title: 'Aucun forfait disponible', text: 'L\'administrateur n\'a pas encore créé de forfait. Revenez un peu plus tard.' }) %></section>
+<% } else { %>
+<form method="POST" action="/reseller/request" data-plan-form data-rights="<%= user.rightsBalance %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="grid-2" style="grid-template-columns:1.6fr 1fr">
+    <div class="stack">
+      <section class="card">
+        <div class="card-head"><div><h2>1. Choisissez un forfait</h2></div></div>
+        <div class="card-body">
+          <% packageGroups.forEach(function(group) { %>
+            <div class="plan-group" role="radiogroup" aria-label="<%= group.label %>">
+              <div class="plan-group-label"><%= group.label %></div>
+              <div class="plan-grid">
+                <% group.packages.forEach(function(p) { %>
+                <label class="plan">
+                  <input type="radio" name="packageId" value="<%= p.id %>" data-price="<%= p.price %>" data-label="<%= p.name %>" required>
+                  <span class="plan-card">
+                    <span class="plan-check"><svg class="i"><use href="#i-check"/></svg></span>
+                    <span class="plan-dur"><%= h.duration(p.durationValue, p.durationUnit) %></span>
+                    <span class="plan-name"><%= p.name %></span>
+                    <span class="plan-price"><%= h.money(p.price) %> <span class="muted" style="font-weight:500">/ ticket</span></span>
+                  </span>
+                </label>
+                <% }) %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>2. Quelle quantité ?</h2></div></div>
+        <div class="card-body" style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap">
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Diminuer" data-no-loading>−</button>
+            <input type="number" name="quantity" min="1" value="10" inputmode="numeric" aria-label="Quantité" required>
+            <button type="button" data-step="1" aria-label="Augmenter" data-no-loading>+</button>
+          </div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <% [10, 25, 50, 100].forEach(function(n) { %><button type="button" class="btn btn-secondary btn-sm" data-qty-preset="<%= n %>" data-no-loading><%= n %></button><% }) %>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="summary" style="position:sticky;top:84px">
+      <h3>Récapitulatif</h3>
+      <div class="summary-row"><span>Forfait</span><strong data-sum-plan>—</strong></div>
+      <div class="summary-row"><span>Prix unitaire</span><strong data-sum-unit>—</strong></div>
+      <div class="summary-row"><span>Quantité</span><strong data-sum-qty>—</strong></div>
+      <div class="summary-total"><span>Total à payer</span><strong data-sum-total>0 FC</strong></div>
+      <div class="alert alert-warning" data-sum-warn hidden style="margin:1rem 0 0;background:rgba(255,243,224,.1);border-color:rgba(248,217,164,.35);color:#FFE2B3">
+        <svg class="i"><use href="#i-alert"/></svg>
+        <div class="grow">Vous demandez plus de tickets que vos droits (<%= user.rightsBalance %>). Votre gérant devra d'abord vous en ajouter.</div>
+      </div>
+      <button type="submit" class="btn btn-lg btn-block" data-plan-submit disabled><svg class="i"><use href="#i-send"/></svg>Envoyer la demande</button>
+      <p class="fine">Réglez ce montant <strong>en espèces</strong> auprès de votre gérant, qui validera la demande à réception.</p>
+    </aside>
+  </div>
+</form>
+<% } %>
+
+<%- include('../partials/layout-end') %>

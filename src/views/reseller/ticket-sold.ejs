@@ -1,0 +1,29 @@
+<%- include('../partials/layout-start', { title: 'Ticket vendu', active: 'tickets' }) %>
+
+<div class="ticket-stage" data-replace-url="/reseller/tickets">
+  <div class="ticket">
+    <div class="ticket-ok"><svg class="i"><use href="#i-check"/></svg></div>
+    <h1 style="font-size:1.35rem">Ticket vendu</h1>
+    <p class="ticket-pkg"><%= pkg ? pkg.name : 'Remettez ce code au client' %></p>
+    <div class="ticket-code" id="ticket-code"><%= code %></div>
+    <p class="ticket-note"><strong>Donnez ce code au client maintenant.</strong> Il ne sera plus affiché ici, mais reste consultable dans votre historique des ventes.</p>
+    <div class="ticket-actions">
+      <button type="button" class="btn" data-copy="<%= code %>" data-no-loading><svg class="i"><use href="#i-copy"/></svg><span data-copy-label>Copier le code</span></button>
+      <button type="button" class="btn btn-secondary" data-print data-no-loading><svg class="i"><use href="#i-printer"/></svg>Imprimer</button>
+    </div>
+  </div>
+
+  <div class="page-actions" style="justify-content:center;margin-top:1.5rem">
+    <a class="btn btn-secondary" href="/reseller/tickets"><svg class="i"><use href="#i-arrow-left"/></svg>Retour au stock</a>
+    <% if (remaining > 0) { %>
+    <form class="inline" method="POST" action="/reseller/tickets/sell/<%= packageId %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn"><svg class="i"><use href="#i-bolt"/></svg>Vendre un autre (<%= remaining %> restant<%= remaining > 1 ? 's' : '' %>)</button>
+    </form>
+    <% } else { %>
+    <a class="btn" href="/reseller/request"><svg class="i"><use href="#i-plus"/></svg>Réapprovisionner</a>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/layout-end') %>

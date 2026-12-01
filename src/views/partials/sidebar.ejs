@@ -1,0 +1,66 @@
+<%
+  var role = user.role;
+  var nav = [];
+  if (role === 'ADMIN') {
+    nav = [
+      { group: 'Pilotage' },
+      { key: 'dashboard', href: '/dashboard', icon: 'home', label: 'Tableau de bord' },
+      { key: 'managers', href: '/admin/managers', icon: 'users', label: 'Gérants' },
+      { key: 'packages', href: '/admin/packages', icon: 'layers', label: 'Forfaits' },
+      { group: 'Système' },
+      { key: 'audit', href: '/admin/audit', icon: 'log', label: "Journal d'audit" },
+      { key: 'settings', href: '/admin/settings', icon: 'router', label: 'Réglages MikroTik' }
+    ];
+  } else if (role === 'MANAGER') {
+    nav = [
+      { group: 'Mon activité' },
+      { key: 'dashboard', href: '/dashboard', icon: 'home', label: 'Tableau de bord' },
+      { key: 'requests', href: '/manager/requests', icon: 'inbox', label: 'Demandes', count: locals.navPending || 0 },
+      { key: 'resellers', href: '/manager/resellers', icon: 'users', label: 'Revendeurs' }
+    ];
+  } else {
+    nav = [
+      { group: 'Ma boutique' },
+      { key: 'dashboard', href: '/dashboard', icon: 'home', label: 'Tableau de bord' },
+      { key: 'tickets', href: '/reseller/tickets', icon: 'ticket', label: 'Vendre un ticket' },
+      { key: 'request', href: '/reseller/request', icon: 'plus', label: 'Demander des tickets' }
+    ];
+  }
+%>
+<aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+  <a class="sidebar-brand" href="/dashboard" aria-label="InnovaNet — accueil">
+    <span class="brand-mark"><img src="/images/logo.png" alt=""></span>
+    <span>
+      <span class="brand-name">Innova<span>Net</span></span>
+      <span class="brand-sub" style="display:block">WiFi Zone</span>
+    </span>
+  </a>
+
+  <nav class="sidebar-nav">
+    <% nav.forEach(function(item) { %>
+      <% if (item.group) { %>
+        <div class="nav-group-label"><%= item.group %></div>
+      <% } else { %>
+        <a href="<%= item.href %>" class="nav-link <%= active === item.key ? 'active' : '' %>" <%- active === item.key ? 'aria-current="page"' : '' %>>
+          <svg class="i"><use href="#i-<%= item.icon %>"/></svg>
+          <span><%= item.label %></span>
+          <% if (item.count) { %><span class="nav-count" aria-label="<%= item.count %> en attente"><%= item.count %></span><% } %>
+        </a>
+      <% } %>
+    <% }) %>
+  </nav>
+
+  <div class="sidebar-user">
+    <span class="avatar"><%= h.initials(user.name) %></span>
+    <div class="who">
+      <strong><%= user.name %></strong>
+      <span><%= h.roleLabel(user.role) %></span>
+    </div>
+    <form method="POST" action="/logout">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="icon-btn-dark" title="Se déconnecter" aria-label="Se déconnecter" data-no-loading>
+        <svg class="i"><use href="#i-logout"/></svg>
+      </button>
+    </form>
+  </div>
+</aside>

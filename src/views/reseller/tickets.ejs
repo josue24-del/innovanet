@@ -1,0 +1,100 @@
+<%- include('../partials/layout-start', { title: 'Vendre un ticket', active: 'tickets' }) %>
+<%
+  var totalStock = 0;
+  stockGroups.forEach(function(g) { g.packages.forEach(function(p) { totalStock += p.available; }); });
+%>
+
+<div class="page-head">
+  <div>
+    <h1>Vendre un ticket</h1>
+    <p class="lede">Le code n'est révélé qu'au moment de la vente — remettez-le au client aussitôt.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-secondary" href="/reseller/request"><svg class="i"><use href="#i-plus"/></svg>Demander des tickets</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-head"><div><h2>Stock disponible</h2><p class="sub"><%= h.num(totalStock) %> ticket(s) prêt(s) à vendre</p></div></div>
+  <% if (stockGroups.length === 0) { %>
+    <%- include('../partials/empty', { icon: 'ticket', title: 'Aucun ticket en stock', text: 'Faites une demande à votre gérant pour recevoir des tickets à vendre.', ctaHref: '/reseller/request', ctaLabel: 'Demander des tickets' }) %>
+  <% } %>
+  <% stockGroups.forEach(function(group) { %>
+    <div style="padding:1.1rem 1.4rem 0"><div class="plan-group-label" style="margin:0"><%= group.label %></div></div>
+    <div class="stock-grid" style="padding-top:.7rem">
+      <% group.packages.forEach(function(p) { %>
+      <div class="stock-card <%= p.available === 0 ? 'is-empty' : '' %>">
+        <div class="stock-top">
+          <div><div class="stock-dur"><%= h.duration(p.durationValue, p.durationUnit) %></div><div class="stock-name"><%= p.name %></div></div>
+          <div class="stock-qty"><strong><%= p.available %></strong><span>en stock</span></div>
+        </div>
+        <form method="POST" action="/reseller/tickets/sell/<%= p.id %>" data-confirm="Un ticket « <%= p.name %> » va être marqué comme vendu et son code s'affichera une seule fois." data-confirm-title="Vendre ce ticket ?" data-confirm-label="Vendre">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-block" <%= p.available === 0 ? 'disabled' : '' %>><svg class="i"><use href="#i-bolt"/></svg>Vendre un ticket</button>
+        </form>
+      </div>
+      <% }) %>
+    </div>
+  <% }) %>
+</section>
+
+<section class="card flush" data-filter-table>
+  <div class="card-head"><div><h2>Historique des ventes</h2><p class="sub">50 dernières ventes</p></div></div>
+  <% if (soldTickets.length > 0) { %>
+  <div class="toolbar">
+    <label class="search">
+      <span class="sr-only">Rechercher une vente</span>
+      <svg class="i"><use href="#i-search"/></svg>
+      <input type="search" placeholder="Rechercher un code ou un forfait" data-filter-input autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <span class="toolbar-count" data-filter-count></span>
+  </div>
+  <% } %>
+  <% if (soldTickets.length === 0) { %>
+    <%- include('../partials/empty', { icon: 'trend', title: 'Aucune vente pour l\'instant', text: 'Vos ventes apparaîtront ici dès le premier ticket vendu.' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Code</th><th>Forfait</th><th>Vendu</th><th></th></tr></thead>
+      <tbody>
+        <% soldTickets.forEach(function(t) { %>
+        <tr data-search="<%= (t.code + ' ' + t.package.name).toLowerCase() %>">
+          <td class="cell-main"><code><%= t.code %></code></td>
+          <td data-label="Forfait"><%= t.package.name %></td>
+          <td data-label="Vendu" class="muted nowrap" title="<%= h.dateTime(t.soldAt) %>"><%= h.relative(t.soldAt) %></td>
+          <td class="td-actions"><button type="button" class="btn btn-ghost btn-sm" data-copy="<%= t.code %>" data-no-loading><svg class="i"><use href="#i-copy"/></svg><span data-copy-label>Copier</span></button></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div data-filter-empty hidden><%- include('../partials/empty', { icon: 'search', title: 'Aucun résultat', text: 'Aucune vente ne correspond à votre recherche.' }) %></div>
+  </div>
+  <% } %>
+</section>
+
+<section class="card flush">
+  <div class="card-head"><h2>Mes demandes</h2></div>
+  <% if (requests.length === 0) { %>
+    <%- include('../partials/empty', { icon: 'inbox', title: 'Aucune demande', text: 'Vos demandes de tickets et leur statut apparaîtront ici.' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Demande</th><th>Forfait</th><th class="num">Qté</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+      <tbody>
+        <% requests.forEach(function(r) { %>
+        <tr>
+          <td class="cell-main"><strong><span class="id-tag">#<%= r.id %></span></strong> <span class="muted">· <%= h.relative(r.createdAt) %></span></td>
+          <td data-label="Forfait"><%= r.package.name %></td>
+          <td data-label="Quantité" class="num"><%= h.num(r.quantity) %></td>
+          <td data-label="Montant" class="num"><%= h.money(r.amount) %></td>
+          <td data-label="Statut"><%- h.requestBadge(r.status) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+
+<%- include('../partials/layout-end') %>

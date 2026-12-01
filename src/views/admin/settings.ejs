@@ -1,0 +1,52 @@
+<%- include('../partials/layout-start', { title: 'Réglages MikroTik', active: 'settings' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Réglages MikroTik</h1>
+    <p class="lede">Connexion API utilisée pour envoyer les tickets directement au routeur. Modifiable à chaud, sans redémarrer le serveur.</p>
+  </div>
+</div>
+
+<div class="settings-layout">
+  <section class="card">
+    <form method="POST" action="/admin/settings">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="card-head"><div><h2>Connexion au routeur</h2><p class="sub">API RouterOS</p></div></div>
+      <div class="card-body">
+        <div class="form-grid" style="grid-template-columns:2fr 1fr">
+          <div class="field"><label for="s-host">Adresse du routeur</label><input id="s-host" type="text" name="mikrotikHost" placeholder="192.168.88.1 ou domaine" value="<%= settings.mikrotikHost || '' %>" required><span class="help">IP ou nom de domaine.</span></div>
+          <div class="field"><label for="s-port">Port API</label><input id="s-port" type="number" name="mikrotikPort" value="<%= settings.mikrotikPort || 8728 %>" required><span class="help">8728 par défaut.</span></div>
+          <div class="field"><label for="s-user">Utilisateur</label><input id="s-user" type="text" name="mikrotikUser" value="<%= settings.mikrotikUser || '' %>" autocomplete="off" required></div>
+          <div class="field"><label for="s-pwd">Mot de passe</label>
+            <div class="input-group"><input id="s-pwd" type="password" name="mikrotikPassword" autocomplete="new-password" placeholder="<%= settings.mikrotikPassword ? 'Laisser vide pour conserver' : 'Aucun mot de passe enregistré' %>"><button type="button" class="reveal" data-reveal aria-label="Afficher le mot de passe" data-no-loading><svg class="i"><use href="#i-eye"/></svg></button></div>
+            <span class="help"><%= settings.mikrotikPassword ? 'Un mot de passe est enregistré. Saisissez-en un nouveau pour le remplacer.' : 'Requis pour l\'envoi via API.' %></span></div>
+        </div>
+      </div>
+      <div class="card-foot" style="display:flex;justify-content:flex-end"><button type="submit" class="btn">Enregistrer</button></div>
+    </form>
+  </section>
+
+  <aside class="stack">
+    <section class="card">
+      <div class="card-head"><h2>État de la configuration</h2></div>
+      <div class="card-body">
+        <div class="status-line"><span class="k">Adresse</span><span class="v"><%- settings.mikrotikHost ? '<span class="badge badge-success badge-plain">Renseignée</span>' : '<span class="badge badge-warning badge-plain">Manquante</span>' %></span></div>
+        <div class="status-line"><span class="k">Utilisateur</span><span class="v"><%- settings.mikrotikUser ? '<span class="badge badge-success badge-plain">Renseigné</span>' : '<span class="badge badge-warning badge-plain">Manquant</span>' %></span></div>
+        <div class="status-line"><span class="k">Mot de passe</span><span class="v"><%- settings.mikrotikPassword ? '<span class="badge badge-success badge-plain">Enregistré</span>' : '<span class="badge badge-warning badge-plain">Manquant</span>' %></span></div>
+        <div class="status-line"><span class="k">Dernière modification</span><span class="v"><%= h.relative(settings.updatedAt) %></span></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>À savoir</h2></div>
+      <div class="card-body">
+        <ul class="checklist">
+          <li><svg class="i"><use href="#i-router"/></svg><span>Le serveur InnovaNet doit pouvoir <strong>atteindre physiquement</strong> le routeur (même réseau ou VPN).</span></li>
+          <li><svg class="i"><use href="#i-shield"/></svg><span>Créez sur le routeur un utilisateur API dédié, avec les droits strictement nécessaires.</span></li>
+          <li><svg class="i"><use href="#i-download"/></svg><span>Si le routeur est injoignable, l'export <code>.rsc</code> reste disponible côté gérant.</span></li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<%- include('../partials/layout-end') %>

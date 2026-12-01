@@ -1,0 +1,65 @@
+<%- include('../partials/layout-start', { title: manager.name, active: 'managers' }) %>
+
+<a class="back-link" href="/admin/managers"><svg class="i"><use href="#i-arrow-left"/></svg>Tous les gérants</a>
+
+<div class="page-head">
+  <div class="cell-user" style="gap:1rem">
+    <span class="avatar" style="width:56px;height:56px;font-size:1.1rem"><%= h.initials(manager.name) %></span>
+    <div>
+      <h1 style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap"><%= manager.name %> <%- h.userBadge(manager.status) %></h1>
+      <p class="lede"><%= manager.phone %> · gérant depuis le <%= h.date(manager.createdAt) %></p>
+    </div>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <%- include('../partials/kpi', { label: 'Revenu de ce périmètre', value: h.num(stats.revenue), unit: 'FC', icon: 'wallet', hero: true }) %>
+  <%- include('../partials/kpi', { label: 'Tickets générés', value: h.num(stats.ticketCount), icon: 'ticket' }) %>
+  <%- include('../partials/kpi', { label: 'Revendeurs', value: h.num(stats.resellerCount), icon: 'store' }) %>
+  <%- include('../partials/kpi', { label: 'Demandes en attente', value: h.num(stats.pendingCount), icon: 'clock', tone: stats.pendingCount > 0 ? 'warning' : 'success' }) %>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Demandes récentes</h2></div>
+    <% if (recentRequests.length === 0) { %>
+      <%- include('../partials/empty', { icon: 'inbox', title: 'Aucune demande', text: 'Les revendeurs de ce gérant n\'ont encore rien demandé.' }) %>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table-stack">
+        <thead><tr><th>Revendeur</th><th>Forfait</th><th class="num">Qté</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+        <tbody>
+          <% recentRequests.forEach(function(r) { %>
+          <tr>
+            <td class="cell-main"><strong><%= r.reseller.name %></strong></td>
+            <td data-label="Forfait"><%= r.package.name %></td>
+            <td data-label="Quantité" class="num"><%= h.num(r.quantity) %></td>
+            <td data-label="Montant" class="num"><%= h.money(r.amount) %></td>
+            <td data-label="Statut"><%- h.requestBadge(r.status) %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Revendeurs</h2><span class="badge badge-neutral"><%= resellers.length %></span></div>
+    <% if (resellers.length === 0) { %>
+      <%- include('../partials/empty', { icon: 'store', title: 'Aucun revendeur', text: 'Ce gérant n\'a pas encore créé de revendeur.' }) %>
+    <% } else { %>
+    <ul class="list">
+      <% resellers.forEach(function(r) { %>
+      <li class="list-item">
+        <span class="avatar avatar-sm avatar-soft"><%= h.initials(r.name) %></span>
+        <div class="grow"><strong><%= r.name %></strong><span class="meta"><%= r.phone %></span></div>
+        <span class="badge badge-brand" title="Droits disponibles"><%= r.rightsBalance %> droit(s)</span>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/layout-end') %>

@@ -1,0 +1,82 @@
+<%- include('../partials/layout-start', { title: 'Demandes', active: 'requests' }) %>
+<%
+  var cnt = { PENDING: 0, VALIDATED: 0, REJECTED: 0 };
+  requests.forEach(function(r) { cnt[r.status] = (cnt[r.status] || 0) + 1; });
+%>
+
+<div class="page-head">
+  <div>
+    <h1>Demandes de tickets</h1>
+    <p class="lede">Validez après réception du paiement en espèces, puis envoyez les tickets au routeur.</p>
+  </div>
+</div>
+
+<section class="card flush" data-filter-table>
+  <div class="toolbar">
+    <label class="search">
+      <span class="sr-only">Rechercher une demande</span>
+      <svg class="i"><use href="#i-search"/></svg>
+      <input type="search" placeholder="Revendeur, forfait, n°…" data-filter-input autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <div class="seg" role="group" aria-label="Filtrer par statut">
+      <button type="button" aria-pressed="<%= cnt.PENDING > 0 ? 'false' : 'true' %>" data-filter-status="all" data-no-loading>Toutes <span class="n"><%= requests.length %></span></button>
+      <button type="button" aria-pressed="<%= cnt.PENDING > 0 ? 'true' : 'false' %>" data-filter-status="PENDING" data-no-loading>En attente <span class="n"><%= cnt.PENDING %></span></button>
+      <button type="button" aria-pressed="false" data-filter-status="VALIDATED" data-no-loading>Validées <span class="n"><%= cnt.VALIDATED %></span></button>
+      <button type="button" aria-pressed="false" data-filter-status="REJECTED" data-no-loading>Refusées <span class="n"><%= cnt.REJECTED %></span></button>
+    </div>
+    <span class="toolbar-count" data-filter-count></span>
+  </div>
+
+  <% if (requests.length === 0) { %>
+    <%- include('../partials/empty', { icon: 'inbox', title: 'Aucune demande', text: 'Quand un de vos revendeurs demandera des tickets, la demande apparaîtra ici.' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Demande</th><th>Forfait</th><th class="num">Qté</th><th class="num">Montant</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+        <% requests.forEach(function(r) { var short = r.status === 'PENDING' && r.reseller.rightsBalance < r.quantity; %>
+        <tr class="<%= r.status === 'PENDING' ? 'row-attention' : '' %>" data-status="<%= r.status %>" data-search="<%= ('#' + r.id + ' ' + r.reseller.name + ' ' + r.package.name).toLowerCase() %>">
+          <td class="cell-main">
+            <div class="cell-user">
+              <span class="avatar avatar-sm avatar-soft"><%= h.initials(r.reseller.name) %></span>
+              <div><strong><%= r.reseller.name %></strong><span><span class="id-tag">#<%= r.id %></span> · <%= h.relative(r.createdAt) %></span></div>
+            </div>
+          </td>
+          <td data-label="Forfait"><%= r.package.name %></td>
+          <td data-label="Quantité" class="num"><%= h.num(r.quantity) %></td>
+          <td data-label="Montant" class="num"><strong><%= h.money(r.amount) %></strong></td>
+          <td data-label="Statut">
+            <%- h.requestBadge(r.status) %>
+            <% if (short) { %><span class="badge badge-danger badge-plain" title="Solde du revendeur : <%= r.reseller.rightsBalance %> droit(s)" style="margin-left:.3rem">Droits insuffisants</span><% } %>
+          </td>
+          <td class="td-actions">
+            <% if (r.status === 'PENDING') { %>
+              <form class="inline" method="POST" action="/manager/requests/<%= r.id %>/reject" data-confirm="Refuser la demande #<%= r.id %> de <%= r.reseller.name %> ?" data-confirm-title="Refuser la demande" data-confirm-label="Refuser" data-confirm-tone="danger">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-secondary btn-sm">Refuser</button>
+              </form>
+              <form class="inline" method="POST" action="/manager/requests/<%= r.id %>/validate" data-confirm="<%= h.num(r.quantity) %> ticket(s) seront générés et <%= h.num(r.quantity) %> droit(s) déduit(s) du solde de <%= r.reseller.name %>. Avez-vous bien reçu <%= h.money(r.amount) %> ?" data-confirm-title="Valider la demande #<%= r.id %> ?" data-confirm-label="Valider">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-success btn-sm" <%= short ? 'disabled' : '' %>><svg class="i"><use href="#i-check"/></svg>Valider</button>
+              </form>
+            <% } else if (r.status === 'VALIDATED') { %>
+              <a class="btn btn-secondary btn-sm" href="/manager/requests/<%= r.id %>/export" title="Télécharger le script .rsc à importer manuellement"><svg class="i"><use href="#i-download"/></svg>Export .rsc</a>
+              <form class="inline" method="POST" action="/manager/requests/<%= r.id %>/push-mikrotik">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn btn-sm"><svg class="i"><use href="#i-router"/></svg>Envoyer au routeur</button>
+              </form>
+            <% } else { %>
+              <span class="muted">—</span>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div data-filter-empty hidden><%- include('../partials/empty', { icon: 'check-circle', title: 'Rien dans cette vue', text: 'Aucune demande ne correspond à ce filtre.' }) %></div>
+  </div>
+  <% } %>
+</section>
+
+<%- include('../partials/layout-end') %>

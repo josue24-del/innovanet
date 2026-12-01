@@ -1,0 +1,24 @@
+<%# params: series [{label,value}], format ('money'|'num'), unitLabel %>
+<%
+  var _max = Math.max.apply(null, series.map(function(p) { return p.value; }).concat([1]));
+  var _total = series.reduce(function(s, p) { return s + p.value; }, 0);
+  var _best = series.reduce(function(b, p) { return p.value > b.value ? p : b; }, series[0] || { value: 0, label: '' });
+  var _fmt = function(v) { return format === 'money' ? h.money(v) : h.num(v) + ' ' + (locals.unitLabel || ''); };
+%>
+<div class="chart" role="img" aria-label="Graphique des 14 derniers jours : total <%= _fmt(_total) %>">
+  <div class="chart-bars">
+    <% series.forEach(function(p, idx) { %>
+      <div class="chart-col" title="<%= p.label %> : <%= _fmt(p.value) %>">
+        <div class="chart-bar-wrap">
+          <div class="chart-bar <%= p.value === 0 ? 'is-zero' : '' %>" style="height:<%= p.value === 0 ? 2 : Math.max(4, Math.round(p.value / _max * 100)) %>%;animation-delay:<%= idx * 25 %>ms"></div>
+        </div>
+        <span class="chart-lbl"><%= idx % 2 === (series.length - 1) % 2 ? p.label : '' %></span>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<div class="chart-summary">
+  <div><span>Total sur 14 jours</span><strong><%= _fmt(_total) %></strong></div>
+  <div><span>Moyenne par jour</span><strong><%= _fmt(Math.round(_total / (series.length || 1))) %></strong></div>
+  <% if (_best.value > 0) { %><div><span>Meilleur jour</span><strong><%= _best.label %> · <%= _fmt(_best.value) %></strong></div><% } %>
+</div>

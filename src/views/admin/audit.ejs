@@ -1,0 +1,43 @@
+<%- include('../partials/layout-start', { title: "Journal d'audit", active: 'audit' }) %>
+
+<div class="page-head">
+  <div>
+    <h1>Journal d'audit</h1>
+    <p class="lede">Les 100 dernières actions sensibles, de la plus récente à la plus ancienne.</p>
+  </div>
+</div>
+
+<section class="card flush" data-filter-table>
+  <div class="toolbar">
+    <label class="search">
+      <span class="sr-only">Rechercher dans le journal</span>
+      <svg class="i"><use href="#i-search"/></svg>
+      <input type="search" placeholder="Auteur, action, détail…" data-filter-input autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <span class="toolbar-count" data-filter-count></span>
+  </div>
+  <% if (logs.length === 0) { %>
+    <%- include('../partials/empty', { icon: 'log', title: 'Journal vide', text: 'Les actions des gérants, revendeurs et administrateurs seront enregistrées ici.' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Quand</th><th>Auteur</th><th>Action</th><th>Cible</th><th>Détails</th></tr></thead>
+      <tbody>
+        <% logs.forEach(function(l) { var a = h.auditAction(l.actionType); %>
+        <tr data-search="<%= (l.actor.name + ' ' + a.label + ' ' + l.actionType + ' ' + (l.details || '')).toLowerCase() %>">
+          <td class="cell-main nowrap" title="<%= h.dateTime(l.createdAt) %>"><strong><%= h.relative(l.createdAt) %></strong><span class="muted" style="display:block;font-size:.78rem"><%= h.dateTime(l.createdAt) %></span></td>
+          <td data-label="Auteur"><div class="cell-user"><span class="avatar avatar-sm avatar-soft"><%= h.initials(l.actor.name) %></span><div><strong><%= l.actor.name %></strong><span><%= h.roleLabel(l.actor.role) %></span></div></div></td>
+          <td data-label="Action"><span class="badge badge-<%= a.tone %> badge-plain"><%= a.label %></span></td>
+          <td data-label="Cible" class="muted nowrap"><%= l.targetType %><% if (l.targetId) { %> <span class="id-tag">#<%= l.targetId %></span><% } %></td>
+          <td data-label="Détails" class="muted" style="max-width:320px;word-break:break-word"><%= l.details || '—' %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div data-filter-empty hidden><%- include('../partials/empty', { icon: 'search', title: 'Aucun résultat', text: 'Aucune entrée ne correspond à votre recherche.' }) %></div>
+  </div>
+  <% } %>
+</section>
+
+<%- include('../partials/layout-end') %>

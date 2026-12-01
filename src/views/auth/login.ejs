@@ -1,0 +1,55 @@
+<%- include('../partials/head', { title: 'Connexion' }) %>
+<div class="auth-page">
+  <section class="auth-hero" aria-hidden="true">
+    <div class="sidebar-brand" style="padding:0">
+      <span class="brand-mark"><img src="/images/logo.png" alt=""></span>
+      <span>
+        <span class="brand-name">Innova<span>Net</span></span>
+        <span class="brand-sub" style="display:block">WiFi Zone</span>
+      </span>
+    </div>
+    <div>
+      <h2>Vendez du WiFi, <em>sans friction.</em></h2>
+      <p>La plateforme qui relie gérants, revendeurs et routeurs MikroTik : forfaits, demandes, tickets et revenus au même endroit.</p>
+      <ul class="auth-points">
+        <li><svg class="i"><use href="#i-shield"/></svg>Droits et validations contrôlés par le gérant</li>
+        <li><svg class="i"><use href="#i-ticket"/></svg>Codes de tickets générés uniques et traçables</li>
+        <li><svg class="i"><use href="#i-router"/></svg>Envoi direct vers le routeur ou export .rsc</li>
+      </ul>
+    </div>
+    <small style="color:#7F8DBA">© <%= new Date().getFullYear() %> InnovaNet WiFi Zone</small>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="mobile-brand"><img src="/images/logo.png" alt="InnovaNet WiFi Zone"></div>
+      <h1>Bon retour 👋</h1>
+      <p class="lede">Connectez-vous avec votre numéro de téléphone.</p>
+
+      <% if (locals.error) { %>
+        <div class="alert alert-error" role="alert">
+          <svg class="i"><use href="#i-alert"/></svg>
+          <div class="grow"><%= error %></div>
+        </div>
+      <% } %>
+
+      <form method="POST" action="/login">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="phone">Numéro de téléphone</label>
+          <input id="phone" type="tel" inputmode="tel" name="phone" placeholder="0821234567" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Mot de passe</label>
+          <div class="input-group">
+            <input id="password" type="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" class="reveal" data-reveal aria-label="Afficher le mot de passe" data-no-loading><svg class="i"><use href="#i-eye"/></svg></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-lg btn-block">Se connecter</button>
+      </form>
+      <p class="auth-foot">Mot de passe oublié ? Contactez votre gérant ou l'administrateur.</p>
+    </div>
+  </section>
+</div>
+<%- include('../partials/foot') %>

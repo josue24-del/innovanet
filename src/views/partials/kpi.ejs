@@ -1,0 +1,10 @@
+<%# params: label, value, icon, hint?, unit?, hero?, tone?, href? %>
+<% var _tag = locals.href ? 'a' : 'div'; %>
+<<%= _tag %> class="kpi <%= locals.hero ? 'is-hero' : '' %> <%= locals.tone ? 'tone-' + locals.tone : '' %>" <%- locals.href ? 'href="' + href + '"' : '' %>>
+  <div class="kpi-top">
+    <span class="kpi-label"><%= label %></span>
+    <span class="kpi-icon"><svg class="i"><use href="#i-<%= icon %>"/></svg></span>
+  </div>
+  <div class="kpi-value"><%= value %><% if (locals.unit) { %><small><%= unit %></small><% } %></div>
+  <% if (locals.hint) { %><div class="kpi-hint"><%= hint %></div><% } %>
+</<%= _tag %>>

@@ -1,0 +1,105 @@
+<%- include('../partials/layout-start', { title: 'Revendeurs', active: 'resellers', dialogError: true }) %>
+<% var v = locals.values || {}; %>
+
+<div class="page-head">
+  <div>
+    <h1>Mes revendeurs</h1>
+    <p class="lede">Créez vos revendeurs et alimentez leur solde de droits pour qu'ils puissent commander.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn" data-dialog-open="new-reseller" data-no-loading><svg class="i"><use href="#i-plus"/></svg>Nouveau revendeur</button>
+  </div>
+</div>
+
+<section class="card flush" data-filter-table>
+  <div class="toolbar">
+    <label class="search">
+      <span class="sr-only">Rechercher un revendeur</span>
+      <svg class="i"><use href="#i-search"/></svg>
+      <input type="search" placeholder="Rechercher un nom ou un numéro" data-filter-input autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <div class="seg" role="group" aria-label="Filtrer par statut">
+      <button type="button" aria-pressed="true" data-filter-status="all" data-no-loading>Tous</button>
+      <button type="button" aria-pressed="false" data-filter-status="ACTIVE" data-no-loading>Actifs</button>
+      <button type="button" aria-pressed="false" data-filter-status="SUSPENDED" data-no-loading>Suspendus</button>
+    </div>
+    <span class="toolbar-count" data-filter-count></span>
+  </div>
+
+  <% if (resellers.length === 0) { %>
+    <%- include('../partials/empty', { icon: 'store', title: 'Aucun revendeur', text: 'Créez votre premier revendeur, puis attribuez-lui des droits de commande.' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Revendeur</th><th>Statut</th><th class="num">Droits</th><th>Ajouter des droits</th><th></th></tr></thead>
+      <tbody>
+        <% resellers.forEach(function(r) { %>
+        <tr data-search="<%= (r.name + ' ' + r.phone).toLowerCase() %>" data-status="<%= r.status %>">
+          <td class="cell-main"><div class="cell-user"><span class="avatar avatar-sm"><%= h.initials(r.name) %></span><div><strong><%= r.name %></strong><span><%= r.phone %></span></div></div></td>
+          <td data-label="Statut"><%- h.userBadge(r.status) %></td>
+          <td data-label="Droits" class="num"><span class="badge <%= r.rightsBalance > 0 ? 'badge-brand' : 'badge-neutral' %> badge-plain"><%= h.num(r.rightsBalance) %></span></td>
+          <td data-label="Ajouter">
+            <form class="inline-form" method="POST" action="/manager/resellers/<%= r.id %>/rights">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input class="sm" type="number" name="amount" min="1" placeholder="Qté" aria-label="Quantité de droits pour <%= r.name %>" required>
+              <button type="submit" class="btn btn-secondary btn-sm"><svg class="i"><use href="#i-plus"/></svg>Ajouter</button>
+            </form>
+          </td>
+          <td class="td-actions">
+            <details class="menu">
+              <summary class="btn btn-secondary btn-sm btn-icon" aria-label="Plus d'actions pour <%= r.name %>"><svg class="i"><use href="#i-more"/></svg></summary>
+              <div class="menu-panel">
+                <% if (r.status === 'ACTIVE') { %>
+                  <form method="POST" action="/manager/resellers/<%= r.id %>/suspend" data-confirm="<%= r.name %> ne pourra plus se connecter ni vendre tant que le compte est suspendu." data-confirm-title="Suspendre ce revendeur ?" data-confirm-label="Suspendre" data-confirm-tone="danger">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="menu-item danger"><svg class="i"><use href="#i-pause"/></svg>Suspendre</button>
+                  </form>
+                <% } else { %>
+                  <form method="POST" action="/manager/resellers/<%= r.id %>/activate">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="menu-item"><svg class="i"><use href="#i-play"/></svg>Réactiver</button>
+                  </form>
+                <% } %>
+                <div class="menu-sep"></div>
+                <form method="POST" action="/manager/resellers/<%= r.id %>/reset-password" data-confirm="Un nouveau mot de passe va être généré. L'ancien ne fonctionnera plus." data-confirm-title="Réinitialiser le mot de passe ?" data-confirm-label="Générer" data-confirm-tone="warning">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button type="submit" class="menu-item"><svg class="i"><use href="#i-key"/></svg>Réinitialiser le mot de passe</button>
+                </form>
+              </div>
+            </details>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div data-filter-empty hidden><%- include('../partials/empty', { icon: 'search', title: 'Aucun résultat', text: 'Essayez un autre nom ou retirez le filtre.' }) %></div>
+  </div>
+  <% } %>
+</section>
+
+<dialog id="new-reseller" <%- locals.error ? 'data-autoopen' : '' %> aria-labelledby="nr-title">
+  <form method="POST" action="/manager/resellers">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="dialog-head">
+      <div class="dialog-icon"><svg class="i i-lg"><use href="#i-store"/></svg></div>
+      <div><h2 id="nr-title">Nouveau revendeur</h2><p class="hint">Il se connectera avec son numéro de téléphone.</p></div>
+    </div>
+    <div class="dialog-form-body">
+      <% if (locals.error) { %><div class="alert alert-error" role="alert"><svg class="i"><use href="#i-alert"/></svg><div class="grow"><%= error %></div></div><% } %>
+      <div class="form-grid" style="grid-template-columns:1fr">
+        <div class="field"><label for="nr-name">Nom complet</label><input id="nr-name" type="text" name="name" value="<%= v.name || '' %>" required autocomplete="off"></div>
+        <div class="field"><label for="nr-phone">Téléphone</label><input id="nr-phone" type="tel" inputmode="tel" name="phone" value="<%= v.phone || '' %>" placeholder="0821234567" required autocomplete="off"><span class="help">Format RDC : 0 ou +243, puis 9 chiffres.</span></div>
+        <div class="field"><label for="nr-pwd">Mot de passe initial</label>
+          <div class="input-group"><input id="nr-pwd" type="password" name="password" minlength="8" required autocomplete="new-password"><button type="button" class="reveal" data-reveal aria-label="Afficher le mot de passe" data-no-loading><svg class="i"><use href="#i-eye"/></svg></button></div>
+          <span class="help">8 caractères minimum.</span></div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-dialog-close data-no-loading>Annuler</button>
+      <button type="submit" class="btn">Créer le revendeur</button>
+    </div>
+  </form>
+</dialog>
+
+<%- include('../partials/layout-end') %>

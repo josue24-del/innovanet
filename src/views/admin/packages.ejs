@@ -1,0 +1,75 @@
+<%- include('../partials/layout-start', { title: 'Forfaits', active: 'packages', dialogError: true }) %>
+<% var v = locals.values || {}; var _unit = v.durationUnit || 'DAY'; %>
+
+<div class="page-head">
+  <div>
+    <h1>Forfaits</h1>
+    <p class="lede">Les offres de connexion que les revendeurs peuvent commander.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn" data-dialog-open="new-package" data-no-loading><svg class="i"><use href="#i-plus"/></svg>Nouveau forfait</button>
+  </div>
+</div>
+
+<section class="card flush" data-filter-table>
+  <div class="toolbar">
+    <label class="search">
+      <span class="sr-only">Rechercher un forfait</span>
+      <svg class="i"><use href="#i-search"/></svg>
+      <input type="search" placeholder="Rechercher un forfait" data-filter-input autocomplete="off">
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <span class="toolbar-count" data-filter-count></span>
+  </div>
+  <% if (packages.length === 0) { %>
+    <%- include('../partials/empty', { icon: 'layers', title: 'Aucun forfait', text: 'Ajoutez votre premier forfait pour que les revendeurs puissent commander des tickets.' }) %>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table-stack">
+      <thead><tr><th>Forfait</th><th>Durée</th><th class="num">Prix</th><th></th></tr></thead>
+      <tbody>
+        <% packages.forEach(function(p) { %>
+        <tr data-search="<%= p.name.toLowerCase() %>">
+          <td class="cell-main"><div class="cell-user"><span class="avatar avatar-sm avatar-soft"><svg class="i"><use href="#i-wifi"/></svg></span><div><strong><%= p.name %></strong><span class="id-tag">#<%= p.id %></span></div></div></td>
+          <td data-label="Durée"><span class="badge badge-brand badge-plain"><%= h.duration(p.durationValue, p.durationUnit) %></span></td>
+          <td data-label="Prix" class="num"><strong><%= h.money(p.price) %></strong></td>
+          <td class="td-actions"><a class="btn btn-secondary btn-sm" href="/admin/packages/<%= p.id %>/edit">Modifier</a></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <div data-filter-empty hidden><%- include('../partials/empty', { icon: 'search', title: 'Aucun résultat', text: 'Aucun forfait ne correspond à votre recherche.' }) %></div>
+  </div>
+  <% } %>
+</section>
+
+<dialog id="new-package" <%- locals.error ? 'data-autoopen' : '' %> aria-labelledby="np-title">
+  <form method="POST" action="/admin/packages">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="dialog-head">
+      <div class="dialog-icon"><svg class="i i-lg"><use href="#i-layers"/></svg></div>
+      <div><h2 id="np-title">Nouveau forfait</h2></div>
+    </div>
+    <div class="dialog-form-body">
+      <% if (locals.error) { %><div class="alert alert-error" role="alert"><svg class="i"><use href="#i-alert"/></svg><div class="grow"><%= error %></div></div><% } %>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr">
+        <div class="field" style="grid-column:1/-1"><label for="np-name">Nom</label><input id="np-name" type="text" name="name" value="<%= v.name || '' %>" placeholder="ex : Basic 1 jour" required></div>
+        <div class="field"><label for="np-dur">Durée</label><input id="np-dur" type="number" name="durationValue" min="1" value="<%= v.durationValue || '' %>" required></div>
+        <div class="field"><label for="np-unit">Unité</label>
+          <select id="np-unit" name="durationUnit" required>
+            <option value="HOUR" <%= _unit === 'HOUR' ? 'selected' : '' %>>Heure(s)</option>
+            <option value="DAY" <%= _unit === 'DAY' ? 'selected' : '' %>>Jour(s)</option>
+            <option value="WEEK" <%= _unit === 'WEEK' ? 'selected' : '' %>>Semaine(s)</option>
+            <option value="MONTH" <%= _unit === 'MONTH' ? 'selected' : '' %>>Mois</option>
+          </select></div>
+        <div class="field" style="grid-column:1/-1"><label for="np-price">Prix (FC)</label><input id="np-price" type="number" name="price" min="1" value="<%= v.price || '' %>" required><span class="help">Prix unitaire facturé au revendeur pour un ticket.</span></div>
+      </div>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn btn-secondary" data-dialog-close data-no-loading>Annuler</button>
+      <button type="submit" class="btn">Ajouter le forfait</button>
+    </div>
+  </form>
+</dialog>
+
+<%- include('../partials/layout-end') %>
